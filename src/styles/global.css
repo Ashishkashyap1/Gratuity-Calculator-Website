@@ -1,0 +1,8 @@
+@import "tailwindcss";
+
+/* Design tokens — Tailwind v4's CSS-first config. Change these two colors
+   and the whole site's palette updates, no config file to hunt for. */
+@theme {
+  --color-brand-600: oklch(0.55 0.14 165); /* deep teal-emerald, matches your existing CV site aesthetic */
+  --color-brand-700: oklch(0.45 0.14 165);
+}

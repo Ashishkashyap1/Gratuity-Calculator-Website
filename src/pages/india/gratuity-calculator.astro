@@ -1,0 +1,137 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="Gratuity Calculator India 2026 | Payment of Gratuity Act, 1972"
+  description="Calculate your gratuity as per the Payment of Gratuity Act, 1972. Enter your basic salary, DA, and years of service to see your payout and tax-exempt amount."
+>
+  <main class="max-w-2xl mx-auto px-4 py-12 sm:py-16">
+    <div class="mb-8">
+      <p class="text-brand-600 text-sm font-medium tracking-wide uppercase mb-2">India · Payment of Gratuity Act, 1972</p>
+      <h1 class="text-3xl sm:text-4xl font-bold text-white mb-3">Gratuity Calculator</h1>
+      <p class="text-slate-400 leading-relaxed">
+        Estimate your gratuity payout on resignation or retirement, and how much of it is tax-exempt under Section 10(10) of the Income Tax Act.
+      </p>
+    </div>
+
+    <form id="gratuity-form" class="space-y-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8">
+      <div>
+        <label for="basic" class="block text-sm font-medium text-slate-300 mb-2">
+          Last drawn monthly Basic + DA (₹)
+        </label>
+        <input
+          type="number"
+          id="basic"
+          min="0"
+          step="1"
+          placeholder="e.g. 60000"
+          class="w-full rounded-lg bg-slate-800 border border-slate-700 px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent"
+          required
+        />
+        <p class="text-xs text-slate-500 mt-1.5">Basic + Dearness Allowance only — not your full CTC or gross salary.</p>
+      </div>
+
+      <div>
+        <label for="years" class="block text-sm font-medium text-slate-300 mb-2">
+          Years of service
+        </label>
+        <input
+          type="number"
+          id="years"
+          min="0"
+          step="0.1"
+          placeholder="e.g. 7.5"
+          class="w-full rounded-lg bg-slate-800 border border-slate-700 px-4 py-3 text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-brand-600 focus:border-transparent"
+          required
+        />
+        <p class="text-xs text-slate-500 mt-1.5">A final partial year of 6 months or more counts as a full year.</p>
+      </div>
+
+      <button
+        type="submit"
+        class="w-full bg-brand-600 hover:bg-brand-700 transition-colors text-white font-semibold py-3.5 rounded-lg"
+      >
+        Calculate Gratuity
+      </button>
+    </form>
+
+    <div id="result" class="hidden mt-6 bg-slate-900 border border-slate-800 rounded-2xl p-6 sm:p-8">
+      <!-- filled in by script below -->
+    </div>
+
+    <div id="ineligible" class="hidden mt-6 bg-amber-950/40 border border-amber-800/50 rounded-2xl p-6 text-amber-200 text-sm leading-relaxed">
+      <!-- filled in by script below -->
+    </div>
+
+    <p class="text-xs text-slate-500 mt-8 leading-relaxed">
+      This tool estimates gratuity for employees covered under the Payment of Gratuity Act, 1972 (establishments with 10+ employees), using the standard 15/26 formula. It does not constitute tax advice — for your exact tax liability, especially on amounts near or above the ₹20 lakh exemption threshold, consult a chartered accountant.
+    </p>
+  </main>
+
+  <script>
+    const form = document.getElementById("gratuity-form") as HTMLFormElement;
+    const resultBox = document.getElementById("result") as HTMLDivElement;
+    const ineligibleBox = document.getElementById("ineligible") as HTMLDivElement;
+
+    const TAX_EXEMPT_CAP = 2000000; // ₹20 lakh, private sector, Section 10(10), current as of 2026
+
+    function formatINR(amount: number): string {
+      return new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 0,
+      }).format(amount);
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const basic = parseFloat((document.getElementById("basic") as HTMLInputElement).value);
+      const rawYears = parseFloat((document.getElementById("years") as HTMLInputElement).value);
+
+      // Final partial year of 6+ months rounds up to a full year, per the Act.
+      const wholeYears = Math.floor(rawYears);
+      const remainder = rawYears - wholeYears;
+      const years = remainder >= 0.5 ? wholeYears + 1 : wholeYears;
+
+      resultBox.classList.add("hidden");
+      ineligibleBox.classList.add("hidden");
+
+      if (years < 5) {
+        ineligibleBox.innerHTML = `
+          <p class="font-semibold text-amber-100 mb-1">Not eligible under standard rules</p>
+          <p>Gratuity under the Payment of Gratuity Act generally requires a minimum of 5 years of continuous service. Based on ${rawYears} years entered, this doesn't meet that threshold.</p>
+          <p class="mt-2">Exceptions: the 5-year rule is waived in case of death or permanent disablement, and fixed-term contract employees need only 1 year of service under the new Labour Codes. If either applies to you, this estimate doesn't reflect your actual entitlement.</p>
+        `;
+        ineligibleBox.classList.remove("hidden");
+        return;
+      }
+
+      const gratuity = (basic * 15 * years) / 26;
+      const taxExempt = Math.min(gratuity, TAX_EXEMPT_CAP);
+      const taxable = Math.max(0, gratuity - TAX_EXEMPT_CAP);
+
+      resultBox.innerHTML = `
+        <p class="text-sm text-slate-400 mb-1">Estimated gratuity payout</p>
+        <p class="text-3xl sm:text-4xl font-bold text-white mb-6">${formatINR(gratuity)}</p>
+        <div class="space-y-3 text-sm">
+          <div class="flex justify-between border-t border-slate-800 pt-3">
+            <span class="text-slate-400">Tax-exempt portion (up to ₹20L cap)</span>
+            <span class="text-emerald-400 font-medium">${formatINR(taxExempt)}</span>
+          </div>
+          ${taxable > 0 ? `
+          <div class="flex justify-between">
+            <span class="text-slate-400">Potentially taxable as salary income</span>
+            <span class="text-amber-400 font-medium">${formatINR(taxable)}</span>
+          </div>` : ""}
+          <div class="flex justify-between">
+            <span class="text-slate-400">Rounded years of service used</span>
+            <span class="text-slate-300 font-medium">${years} years</span>
+          </div>
+        </div>
+      `;
+      resultBox.classList.remove("hidden");
+    });
+  </script>
+</BaseLayout>
